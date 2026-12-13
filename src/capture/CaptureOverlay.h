@@ -49,6 +49,7 @@ public:
 signals:
     void pinRequested(const QPixmap &pixmap, const QPoint &pos = QPoint());
     void ocrRequested(const QPixmap &pixmap);
+    void scrollCaptureRequested(QScreen *screen, const QRect &localRect);
     void selectionStarted(CaptureOverlay *sender);
     void overlayClosed();
 
@@ -76,6 +77,7 @@ private:
     void onSave();
     void onPin();
     void onOcr();
+    void onScrollCapture();
 
     QScreen *m_screen = nullptr;
     QPixmap m_rawPixmap;       // High-resolution physical monitor slice

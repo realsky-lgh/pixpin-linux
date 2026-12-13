@@ -3,6 +3,7 @@
 #include <QClipboard>
 #include <QMessageBox>
 #include <QScreen>
+#include <QTimer>
 #include <QDebug>
 
 Application::Application(QObject *parent)
@@ -55,6 +56,7 @@ void Application::initOverlays() {
 
         connect(overlay, &CaptureOverlay::pinRequested, this, &Application::onPinRequested);
         connect(overlay, &CaptureOverlay::ocrRequested, this, &Application::onOcrRequested);
+        connect(overlay, &CaptureOverlay::scrollCaptureRequested, this, &Application::onScrollCaptureRequested);
 
         // When user starts selecting on one monitor, clear selection on other monitors
         connect(overlay, &CaptureOverlay::selectionStarted, this, [this](CaptureOverlay *active) {
@@ -84,6 +86,13 @@ void Application::triggerCapture() {
 void Application::closeAllOverlays() {
     for (auto *o : m_activeOverlays) {
         o->hide();
+    }
+    if (m_scrollOverlay) {
+        auto *so = m_scrollOverlay;
+        m_scrollOverlay = nullptr;
+        so->stopCapture();
+        so->hide();
+        so->deleteLater();
     }
 }
 
@@ -157,6 +166,21 @@ void Application::onPinRequested(const QPixmap &pixmap, const QPoint &pos) {
     if (pixmap.isNull()) return;
 
     auto *pinWin = new PinWindow(pixmap);
+
+    // If pinning a very tall long screenshot, scale display size to fit comfortably on screen
+    // while keeping m_originalPixmap at 100% native resolution for copying/saving/OCR.
+    QScreen *targetScreen = QGuiApplication::screenAt(pos);
+    if (!targetScreen) targetScreen = QGuiApplication::primaryScreen();
+    if (targetScreen) {
+        QSize avail = targetScreen->availableGeometry().size();
+        qreal maxH = avail.height() * 0.82;
+        qreal maxW = avail.width() * 0.82;
+        if (pixmap.height() > maxH || pixmap.width() > maxW) {
+            qreal fitScale = std::min(maxH / pixmap.height(), maxW / pixmap.width());
+            pinWin->setScale(std::clamp(fitScale, 0.2, 1.0));
+        }
+    }
+
     if (!pos.isNull()) {
         pinWin->move(pos);
     }
@@ -168,6 +192,40 @@ void Application::onPinRequested(const QPixmap &pixmap, const QPoint &pos) {
     });
 
     pinWin->show();
+}
+
+void Application::onScrollCaptureRequested(QScreen *screen, const QRect &localRect) {
+    if (!screen || !localRect.isValid()) {
+        closeAllOverlays();
+        return;
+    }
+
+    if (m_scrollOverlay) {
+        m_scrollOverlay->stopCapture();
+        m_scrollOverlay->deleteLater();
+        m_scrollOverlay = nullptr;
+    }
+
+    // Show ScrollCaptureOverlay FIRST while CaptureOverlay on `screen` is still active/focused,
+    // so Wayland compositor maps showMaximized() onto the exact same monitor `screen`.
+    // Then immediately hide all frozen CaptureOverlays and start PipeWire 80ms later for a clean Frame 0.
+    m_scrollOverlay = new ScrollCaptureOverlay(screen, localRect);
+    connect(m_scrollOverlay, &ScrollCaptureOverlay::pinRequested, this, &Application::onPinRequested);
+    connect(m_scrollOverlay, &ScrollCaptureOverlay::ocrRequested, this, &Application::onOcrRequested);
+    connect(m_scrollOverlay, &ScrollCaptureOverlay::closed, this, [this]() {
+        if (m_scrollOverlay) {
+            auto *so = m_scrollOverlay;
+            m_scrollOverlay = nullptr;
+            so->deleteLater();
+        }
+    });
+    // Wait 360ms for GNOME Shell's ~250ms window close/open zoom+fade animation to finish completely
+    // before PipeWire grabs Frame 0, eliminating any top-of-image ghosting or shrunk border artifact.
+    m_scrollOverlay->startCapture(360);
+
+    for (auto *o : m_activeOverlays) {
+        o->hide();
+    }
 }
 
 void Application::onOcrRequested(const QPixmap &pixmap) {

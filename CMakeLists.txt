@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(pixpin VERSION 1.0.9 LANGUAGES CXX)
+project(pixpin VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,6 +31,9 @@ set(SOURCES
     src/capture/ScreenCapturer.cpp
     src/capture/CaptureOverlay.cpp
     src/capture/MagnifierWidget.cpp
+    src/capture/ScrollStitcher.cpp
+    src/capture/ScrollFrameCapturer.cpp
+    src/capture/ScrollCaptureOverlay.cpp
     src/ui/ToolBarWidget.cpp
     src/ui/AnnotationLayer.cpp
     src/ui/PinWindow.cpp
@@ -45,6 +48,9 @@ set(HEADERS
     src/capture/ScreenCapturer.h
     src/capture/CaptureOverlay.h
     src/capture/MagnifierWidget.h
+    src/capture/ScrollStitcher.h
+    src/capture/ScrollFrameCapturer.h
+    src/capture/ScrollCaptureOverlay.h
     src/ui/ToolBarWidget.h
     src/ui/AnnotationLayer.h
     src/ui/PinWindow.h

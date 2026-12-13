@@ -30,6 +30,7 @@ signals:
     void undoTriggered();
     void pinTriggered();
     void ocrTriggered();
+    void scrollCaptureTriggered();
     void copyTriggered();
     void saveTriggered();
     void closeTriggered();
@@ -49,6 +50,7 @@ private:
     QPushButton *m_btnShape = nullptr;
     QPushButton *m_btnPin = nullptr;
     QPushButton *m_btnOcr = nullptr;
+    QPushButton *m_btnScroll = nullptr;
     QPushButton *m_btnRect = nullptr;
     QPushButton *m_btnEllipse = nullptr;
     QPushButton *m_btnArrow = nullptr;

@@ -65,6 +65,7 @@ void ToolBarWidget::setupUI() {
     // Primary Action Tools
     m_btnPin = createToolButton("📌", "贴图 (Ctrl+P / 钉在屏幕上)");
     m_btnOcr = createToolButton("🔤", "提取文字 (Shift+C / 离线 OCR)");
+    m_btnScroll = createToolButton("📜", "长截图 / 滚动截图 (L)");
 
     // Separator line
     auto *sep1 = new QFrame(this);
@@ -101,6 +102,7 @@ void ToolBarWidget::setupUI() {
     mainLayout->addWidget(m_btnShape);
     mainLayout->addWidget(m_btnPin);
     mainLayout->addWidget(m_btnOcr);
+    mainLayout->addWidget(m_btnScroll);
     mainLayout->addWidget(sep1);
     mainLayout->addWidget(m_btnRect);
     mainLayout->addWidget(m_btnEllipse);
@@ -123,6 +125,7 @@ void ToolBarWidget::setupUI() {
     // Signal connections
     connect(m_btnPin, &QPushButton::clicked, this, &ToolBarWidget::pinTriggered);
     connect(m_btnOcr, &QPushButton::clicked, this, &ToolBarWidget::ocrTriggered);
+    connect(m_btnScroll, &QPushButton::clicked, this, &ToolBarWidget::scrollCaptureTriggered);
     connect(m_btnUndo, &QPushButton::clicked, this, &ToolBarWidget::undoTriggered);
     connect(m_btnCopy, &QPushButton::clicked, this, &ToolBarWidget::copyTriggered);
     connect(m_btnSave, &QPushButton::clicked, this, &ToolBarWidget::saveTriggered);

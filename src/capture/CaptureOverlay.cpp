@@ -120,6 +120,7 @@ void CaptureOverlay::setupUI() {
     connect(m_toolbar, &ToolBarWidget::saveTriggered, this, &CaptureOverlay::onSave);
     connect(m_toolbar, &ToolBarWidget::pinTriggered, this, &CaptureOverlay::onPin);
     connect(m_toolbar, &ToolBarWidget::ocrTriggered, this, &CaptureOverlay::onOcr);
+    connect(m_toolbar, &ToolBarWidget::scrollCaptureTriggered, this, &CaptureOverlay::onScrollCapture);
     connect(m_toolbar, &ToolBarWidget::closeTriggered, [this]() {
         emit overlayClosed();
     });
@@ -592,6 +593,8 @@ void CaptureOverlay::keyPressEvent(QKeyEvent *event) {
         setSelectionShape(SelectionShape::Rectangle);
     } else if (event->key() == Qt::Key_E && !(event->modifiers() & Qt::ControlModifier)) {
         setSelectionShape(SelectionShape::Ellipse);
+    } else if (event->key() == Qt::Key_L && !(event->modifiers() & Qt::ControlModifier)) {
+        onScrollCapture();
     } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         onCopy();
     } else if (event->key() == Qt::Key_C && (event->modifiers() & Qt::ControlModifier)) {
@@ -736,4 +739,12 @@ void CaptureOverlay::onOcr() {
         emit ocrRequested(result);
     }
     emit overlayClosed();
+}
+
+void CaptureOverlay::onScrollCapture() {
+    QRect r = m_selectedRect.normalized();
+    if (!r.isValid() || r.width() < 32 || r.height() < 48 || !m_screen) {
+        return;
+    }
+    emit scrollCaptureRequested(m_screen, r);
 }
